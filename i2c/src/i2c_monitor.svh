@@ -50,7 +50,7 @@ class i2c_monitor extends uvm_monitor;
       i2c_timing_t sp;
       @(vif.scl or vif.sda);
       scl = vif.scl; sda = vif.sda; now = $realtime; sp = i2c_spec(cfg.speed);
-      if (vif.rst_n !== 1'b1) begin cur = null; in_msg = 0; scl_p = scl; sda_p = sda; continue; end
+      if (vif.rst_n !== 1'b1) begin cur = null; in_msg = 0; ten_hdr = 0; last_ten = 0; scl_p = scl; sda_p = sda; continue; end
       if (scl_p === 1'b0 && scl === 1'b1) begin                                        // ---- SCL rises
         if (cfg.check_timing && in_msg) begin
           if (now - t_scl_f < sp.t_low * 1ns) terr("I2C_T_LOW", now - t_scl_f, sp.t_low);
@@ -98,7 +98,7 @@ class i2c_monitor extends uvm_monitor;
         end else if (cfg.check_timing && t_stop >= 0 && now - t_stop < sp.t_buf * 1ns) terr("I2C_T_BUF", now - t_stop, sp.t_buf);
         cur = i2c_item::type_id::create("mon_msg");
         cur.repeated_start = in_msg; cur.start_time = $time; cur.data = new[0]; cur.acks = new[0];
-        in_msg = 1; bitn = 0; byte_no = 0; t_start = now; hd_sta_pending = 1;
+        in_msg = 1; bitn = 0; byte_no = 0; ten_hdr = 0; t_start = now; hd_sta_pending = 1;   // a refused 10-bit header leaves ten_hdr set
       end else if (scl === 1'b1 && sda_p === 1'b0 && sda === 1'b1 && in_msg) begin      // ---- STOP
         if (bitn != 0) begin n_frame_err++; if (cfg.checks_en) `vip_error("I2C_FRAME", $sformatf("STOP after bit %0d of a byte", bitn)) end
         if (cfg.check_timing && now - t_scl_r < sp.t_su_sto * 1ns) terr("I2C_T_SU_STO", now - t_scl_r, sp.t_su_sto);
