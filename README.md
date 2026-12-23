@@ -17,7 +17,8 @@ projects:
 | `axi4s` | AMBA AXI4-Stream (IHI0051) | transmitter, receiver, monitor | TKEEP / TSTRB / TID / TDEST / TUSER, ready patterns, packet scoreboard | [docs/axi4s_vip.md](docs/axi4s_vip.md) |
 | `uart`  | asynchronous serial | transmitter + receiver monitor | 5..9 bits, all parities, 1 / 1.5 / 2 stop, baud error, break, RTS/CTS | [docs/uart_vip.md](docs/uart_vip.md) |
 | `spi`   | Motorola SPI | master, slave, monitor | 4 modes, 1..32-bit words, several chip selects, timing checks | [docs/spi_vip.md](docs/spi_vip.md) |
-| `i2c`   | I2C (NXP UM10204) | master, slave, monitor | 7/10-bit address, repeated START, stretching, arbitration, Sm/Fm/Fm+ timing | [docs/i2c_vip.md](docs/i2c_vip.md) |
+| `i2c`   | I2C (NXP UM10204) | master, slave, monitor | 7/10-bit address, multi-master, Hs-mode, Sm/Fm/Fm+/Hs timing and format checks, conformance sequence for targets | [docs/i2c_vip.md](docs/i2c_vip.md) |
+| `i2c` (`smbus_pkg`) | SMBus 3.3.1, PMBus 1.3.1 | controller, target, monitor | PEC, ARP, SMBALERT#, time-outs, all bus protocols, PMBus command set, status / fault model, pages, group command, zones, conformance sequences | [docs/smbus_vip.md](docs/smbus_vip.md) |
 | `qspi`  | Quad-SPI / serial NOR flash | controller, flash device, monitor | x1/x2/x4, continuous read, 4-byte addressing, program / erase / busy model | [docs/qspi_vip.md](docs/qspi_vip.md) |
 
 General integration steps, valid for every VIP, are in [docs/integration_guide.md](docs/integration_guide.md).
@@ -90,6 +91,8 @@ Last full runs (QuestaSim 10.7c, UVM 1.2):
 | `regress -j 3 --cov` (all 9 VIPs, default widths, the seeds of `vip.json`) | 130 | 130 / 130 pass |
 | `regress apb ahb axi4 axi5 axi4s --variants` (default + 11 width variants) | 243 | 243 / 243 pass |
 | `regress uart spi i2c qspi --cov` (after the serial coverage closure) | 48 | 48 / 48 pass |
+| `regress i2c --cov` / `regress i2c --seeds 3` (I2C VIP reworked against UM10204 Rev 7.0) | 32 / 96 | 32 / 32, 96 / 96 pass |
+| `regress i2c --cov` / `regress i2c --seeds 3` (with the SMBus / PMBus layer) | 62 / 186 | 62 / 62, 186 / 186 pass |
 
 Functional coverage of each VIP's own covergroups (type coverage, the union of all instances, of the merged regression):
 
@@ -149,4 +152,6 @@ excluded as documented `ignore_bins` waivers:
 - Arm, *AMBA APB Protocol Specification* (IHI0024), *AMBA AHB Protocol Specification* (IHI0033),
   *AMBA AXI Protocol Specification* (IHI0022, Issue H and later for AXI5), *AMBA 4 AXI4-Stream Protocol Specification* (IHI0051).
 - NXP, *UM10204 I2C-bus specification and user manual*.
+- SBS Implementers Forum, *System Management Bus (SMBus) Specification*, version 3.3.1.
+- System Management Interface Forum, *PMBus Power System Management Protocol Specification*, Part I and Part II, revision 1.3.1.
 - JEDEC JESD216 (SFDP) and typical serial NOR flash data sheets (W25Q family) for the QSPI command set.

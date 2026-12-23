@@ -156,7 +156,9 @@ agent's `ap`.
   - the AXI/AHB/APB memory scoreboards for memory-like subordinates;
   - the AXIS packet scoreboard between two stream interfaces (`in_imp` / `out_imp`);
   - the QSPI flash model for flash controllers;
-  - the UART / SPI / I2C scoreboards with expectations pushed by the test.
+  - the UART / SPI / I2C scoreboards with expectations pushed by the test;
+  - `i2c_target_checker` for I2C slaves with a pointer and a memory;
+  - `smbus_scoreboard` for SMBus / PMBus controllers and targets (see [smbus_vip.md](smbus_vip.md)).
 - **Coverage**: `cfg.coverage_en` builds the subscriber. Collect UCDBs with your usual flow.
 
 ## 6. Negative tests and expected errors
